@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#06090f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>GymTrack Pro 💪</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#06090f;--c1:#0d1520;--c2:#111a28;--c3:#162035;
+  --border:#1a2540;--border2:#243050;
+  --grn:#00e676;--grna:rgba(0,230,118,.12);--grn2:rgba(0,230,118,.06);
+  --yel:#ffd740;--yelа:rgba(255,215,64,.12);
+  --red:#ff5252;--blu:#448aff;--pur:#ce93d8;
+  --txt:#e8ecf4;--txt2:#7d8eaa;--txt3:#3a4a65;
+  --r:14px;--font:'Cairo',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:var(--font);color:var(--txt);font-size:14px}
+#app{display:flex;flex-direction:column;height:100vh;max-width:440px;margin:0 auto}
+.pages{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:68px}
+.pages::-webkit-scrollbar{width:2px}
+.pages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.page{display:none;animation:fadeUp .22s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Nav */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;
+  background:rgba(13,21,32,.97);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(5,1fr);z-index:100;
+  padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+.nb{display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:none;color:var(--txt3);cursor:pointer;
+  padding:4px;font-family:var(--font);font-size:9px;letter-spacing:.3px;font-weight:600;transition:color .2s}
+.nb .ic{font-size:20px;line-height:1.1}
+.nb.on{color:var(--grn)}
+
+/* Cards */
+.card{background:var(--c1);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.ctitle{font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+
+/* ─── TODAY PAGE ─── */
+.today-hero{background:linear-gradient(155deg,#0d2218 0%,#0a1520 55%,var(--bg) 100%);
+  border-bottom:1px solid var(--border);padding:14px 14px 10px}
+.phase-pill{display:inline-flex;align-items:center;gap:6px;
+  background:var(--grna);border:1px solid rgba(0,230,118,.22);
+  color:var(--grn);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;margin-bottom:8px}
+.pulse{width:6px;height:6px;background:var(--grn);border-radius:50%;flex-shrink:0;animation:p 1.6s infinite}
+@keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.65)}}
+.hero-day-name{font-size:22px;font-weight:900;letter-spacing:-1px;line-height:1.1}
+.hero-muscles{font-size:11px;color:var(--txt2);margin-top:3px}
+.hero-date{font-size:10px;color:var(--txt3);margin-top:2px}
+
+/* Week strip */
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:10px 10px 0}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 3px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:all .18s}
+.wd-label{font-size:8px;color:var(--txt3);font-weight:600}
+.wd-ico{font-size:17px;line-height:1}
+.wd-name{font-size:7px;color:var(--txt3);text-align:center;line-height:1.3}
+.wd.today{background:var(--grna);border-color:rgba(0,230,118,.35)}
+.wd.today .wd-label{color:var(--grn)}
+.wd.today .wd-name{color:var(--grn);font-weight:700}
+.wd.rest-d{opacity:.45}
+.wd.selected{background:var(--c2);border-color:var(--border2)}
+.wd.selected .wd-label,.wd.selected .wd-name{color:var(--txt)}
+.wd:active{transform:scale(.93)}
+
+/* week context bar */
+.wk-context{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;margin:8px 10px 0;
+  background:var(--c2);border:1px solid var(--border);border-radius:10px}
+.wk-info{font-size:10px;color:var(--txt2)}
+.wk-info strong{color:var(--txt);font-size:12px}
+.wk-note{font-size:9px;padding:3px 9px;border-radius:20px;font-weight:700}
+.wk-note.base{background:rgba(68,138,255,.12);color:var(--blu)}
+.wk-note.over{background:rgba(255,215,64,.12);color:var(--yel)}
+.wk-note.vol{background:rgba(206,147,216,.12);color:var(--pur)}
+.wk-note.peak{background:rgba(255,215,64,.15);color:var(--yel)}
+.wk-note.deload{background:rgba(255,82,82,.1);color:var(--red)}
+
+/* Exercise list */
+.ex-wrap{padding:10px}
+.ex-section-hdr{font-size:10px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  padding:6px 4px 4px;display:flex;align-items:center;gap:6px}
+.ex-section-hdr:before{content:'';flex:1;height:1px;background:var(--border)}
+
+.ex-item{background:var(--c1);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;transition:border-color .2s}
+.ex-item.done{border-color:rgba(0,230,118,.35)}
+.ex-top{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 12px 6px}
+.ex-name{font-size:13px;font-weight:700;line-height:1.2;flex:1;margin-left:8px}
+.ex-badges{display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:8px;padding:2px 6px;border-radius:8px;font-weight:700}
+.badge.c{background:rgba(68,138,255,.14);color:var(--blu)}
+.badge.i{background:rgba(255,215,64,.12);color:var(--yel)}
+.badge.s{background:rgba(0,230,118,.1);color:var(--grn);font-size:8px}
+.ex-note{font-size:10px;color:var(--txt2);padding:0 12px 8px;line-height:1.55}
+.ex-table{border-top:1px solid var(--border)}
+.ex-table-hdr{display:grid;grid-template-columns:22px 1fr 1fr 1fr 1fr;gap:4px;
+  padding:5px 10px;background:rgba(255,255,255,.02)}
+.eth{font-size:8px;color:var(--txt3);font-weight:700;text-align:center}
+.ex-set-row{display:grid;grid-template-columns:22px 1fr 1fr 1fr 1fr;gap:4px;
+  padding:5px 10px;border-top:1px solid rgba(255,255,255,.03);align-items:center}
+.set-n{font-size:10px;color:var(--txt3);text-align:center;font-weight:700}
+.tgt{font-size:11px;text-align:center;padding:5px 3px;
+  background:rgba(255,255,255,.04);border-radius:7px;color:var(--txt2)}
+input.inp{font-size:12px;font-weight:700;text-align:center;padding:5px 3px;
+  background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.18);
+  border-radius:7px;color:var(--grn);width:100%;font-family:var(--font);
+  outline:none;-moz-appearance:textfield;appearance:textfield}
+input.inp::-webkit-inner-spin-button{-webkit-appearance:none}
+input.inp:focus{border-color:var(--grn);background:rgba(0,230,118,.13)}
+input.inp.ok{border-color:rgba(0,230,118,.4)}
+.ex-foot{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 12px;background:rgba(255,255,255,.015);border-top:1px solid var(--border)}
+.next-hint{font-size:9px;color:var(--yel);font-weight:600}
+.done-check{font-size:18px;opacity:.25;transition:opacity .2s}
+.done-check.on{opacity:1}
+
+/* Save btn */
+.save-area{padding:10px 10px 4px;position:sticky;bottom:68px;
+  background:linear-gradient(to top,var(--bg) 60%,transparent);z-index:9}
+.btn-save{width:100%;padding:14px;background:var(--grn);color:#000;
+  font-family:var(--font);font-size:15px;font-weight:900;border:none;
+  border-radius:12px;cursor:pointer;transition:all .18s;letter-spacing:.3px}
+.btn-save:active{transform:scale(.97);background:#00c853}
+.btn-save:disabled{background:var(--border);color:var(--txt3);cursor:not-allowed}
+
+/* Rest screen */
+.rest-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:50px 30px;text-align:center;gap:12px}
+.rest-ico{font-size:80px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.rest-title{font-size:22px;font-weight:900;color:var(--grn)}
+.rest-sub{font-size:12px;color:var(--txt2);line-height:1.7;max-width:260px}
+
+/* ─── DASHBOARD PAGE ─── */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:12px 10px 4px}
+.kpi{background:var(--c1);border:1px solid var(--border);border-radius:11px;padding:10px}
+.kpi-l{font-size:9px;color:var(--txt2);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-v{font-size:19px;font-weight:900;color:var(--grn);line-height:1}
+.kpi-s{font-size:9px;color:var(--txt3);margin-top:3px}
+.pbar{height:3px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden}
+.pfill{height:100%;background:var(--grn);border-radius:2px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.chart-box{position:relative;height:155px}
+.goals-list{display:flex;flex-direction:column;gap:8px}
+.goal-row{display:flex;flex-direction:column;gap:3px}
+.goal-top{display:flex;justify-content:space-between;font-size:10px}
+.goal-name{color:var(--txt2)}
+.goal-val{font-weight:700}
+
+/* ─── HISTORY PAGE ─── */
+.hist-item{background:var(--c1);border:1px solid var(--border);border-radius:12px;
+  margin:0 10px 8px;padding:12px;cursor:pointer;transition:border-color .18s}
+.hist-item:active{border-color:var(--grn)}
+.hi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.hi-name{font-size:13px;font-weight:700}
+.hi-date{font-size:10px;color:var(--txt2)}
+.hi-pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.hi-pill{font-size:9px;padding:2px 8px;background:var(--grna);
+  border:1px solid rgba(0,230,118,.2);color:var(--grn);border-radius:10px}
+.hi-pill.peak{background:rgba(255,215,64,.1);border-color:rgba(255,215,64,.3);color:var(--yel)}
+.hi-pill.deload{background:rgba(255,82,82,.1);border-color:rgba(255,82,82,.3);color:var(--red)}
+.hi-lifts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.hi-lift{display:flex;flex-direction:column;gap:1px}
+.hi-lift span:first-child{font-size:8px;color:var(--txt3)}
+.hi-lift span:last-child{font-size:11px;font-weight:700;color:var(--txt)}
+
+/* ─── AI PAGE ─── */
+.ai-wrap{display:flex;flex-direction:column;height:calc(100vh - 68px)}
+.ai-msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ai-msgs::-webkit-scrollbar{width:2px}
+.ai-msgs::-webkit-scrollbar-thumb{background:var(--border)}
+.msg{max-width:88%;padding:10px 13px;border-radius:12px;font-size:12px;line-height:1.65}
+.msg.ai{background:var(--c2);border:1px solid var(--border);align-self:flex-end;border-bottom-right-radius:3px}
+.msg.user{background:var(--grna);border:1px solid rgba(0,230,118,.2);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.loading{color:var(--txt3);animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.ai-bar{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--border);background:var(--c1)}
+.ai-in{flex:1;background:var(--c2);border:1px solid var(--border);color:var(--txt);
+  border-radius:10px;padding:9px 12px;font-family:var(--font);font-size:12px;outline:none;resize:none}
+.ai-in:focus{border-color:rgba(0,230,118,.35)}
+.ai-send{background:var(--grn);border:none;color:#000;border-radius:10px;
+  padding:9px 14px;font-size:16px;cursor:pointer;flex-shrink:0;font-weight:900}
+.ai-send:disabled{background:var(--border);color:var(--txt3);cursor:not-allowed}
+.quick-btns{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;flex-shrink:0}
+.quick-btns::-webkit-scrollbar{display:none}
+.qb{background:var(--c2);border:1px solid var(--border);color:var(--txt2);
+  border-radius:20px;padding:5px 12px;font-size:10px;white-space:nowrap;
+  cursor:pointer;font-family:var(--font);flex-shrink:0;transition:all .18s}
+.qb:active{border-color:var(--grn);color:var(--grn)}
+
+/* ─── SETTINGS PAGE ─── */
+.s-section{font-size:9px;color:var(--txt3);font-weight:700;text-transform:uppercase;
+  letter-spacing:.8px;padding:14px 12px 5px}
+.s-group{background:var(--c1);border:1px solid var(--border);border-radius:var(--r);
+  margin:0 10px 10px;overflow:hidden}
+.s-row{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border);gap:10px}
+.s-row:last-child{border-bottom:none}
+.s-l{font-size:12px;font-weight:600;flex:1}
+.s-hint{font-size:9px;color:var(--txt2);margin-top:1px}
+.si{background:var(--c2);border:1px solid var(--border);color:var(--txt);
+  border-radius:8px;padding:7px 10px;font-family:var(--font);font-size:12px;
+  outline:none;direction:ltr;text-align:right;max-width:150px;width:100%}
+.si:focus{border-color:rgba(0,230,118,.4)}
+.si-full{max-width:100%;width:100%}
+.btn{padding:9px 16px;border-radius:9px;border:none;font-family:var(--font);
+  font-size:12px;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-g{background:var(--grn);color:#000}
+.btn-r{background:rgba(255,82,82,.14);color:var(--red);border:1px solid rgba(255,82,82,.28)}
+.btn-b{background:rgba(68,138,255,.14);color:var(--blu);border:1px solid rgba(68,138,255,.28)}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(14px);
+  background:var(--c2);border:1px solid var(--grn);color:var(--grn);
+  padding:9px 20px;border-radius:30px;font-size:12px;font-weight:700;
+  z-index:200;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;
+  max-width:300px;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{color:var(--txt3);text-align:center;padding:50px 20px;font-size:12px;line-height:2}
+.padded{padding:10px}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="pages">
+
+<!-- ══════════ TODAY ══════════ -->
+<div class="page active" id="page-today">
+  <div class="today-hero">
+    <div class="phase-pill"><span class="pulse"></span><span id="h-phase">المرحلة 1</span></div>
+    <div class="hero-day-name" id="h-dayname">—</div>
+    <div class="hero-muscles" id="h-muscles">—</div>
+    <div class="hero-date" id="h-date">—</div>
+  </div>
+
+  <!-- Week strip -->
+  <div class="week-strip" id="week-strip"></div>
+
+  <!-- Week context -->
+  <div class="wk-context">
+    <div class="wk-info">الأسبوع <strong id="wk-num">—</strong> من 4</div>
+    <span class="wk-note base" id="wk-note">—</span>
+  </div>
+
+  <!-- Exercise content -->
+  <div class="ex-wrap" id="ex-content"></div>
+  <div class="save-area"><button class="btn-save" id="btn-save" onclick="saveSession()">💾 حفظ الجلسة</button></div>
+</div>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="page" id="page-dash">
+  <div style="padding:14px 10px 4px;display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:20px;font-weight:900">التقدم 📊</div>
+      <div style="font-size:11px;color:var(--txt2)">مدى تطورك منذ بداية البرنامج</div>
+    </div>
+    <div style="font-size:22px;font-weight:900;color:var(--grn)" id="d-pct">0%</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">بنش بريس</div><div class="kpi-v" id="k-bench">—</div><div class="kpi-s">هدف 100</div><div class="pbar"><div class="pfill" id="p-bench" style="width:0"></div></div></div>
+    <div class="kpi"><div class="kpi-l">هاك سكوات</div><div class="kpi-v" id="k-squat">—</div><div class="kpi-s">هدف 100</div><div class="pbar"><div class="pfill" id="p-squat" style="width:0"></div></div></div>
+    <div class="kpi"><div class="kpi-l">هيب ثراست</div><div class="kpi-v" id="k-hip">—</div><div class="kpi-s">هدف 140</div><div class="pbar"><div class="pfill" id="p-hip" style="width:0"></div></div></div>
+    <div class="kpi"><div class="kpi-l">بول أب</div><div class="kpi-v" id="k-pull">—</div><div class="kpi-s">هدف +20</div><div class="pbar"><div class="pfill" id="p-pull" style="width:0"></div></div></div>
+    <div class="kpi"><div class="kpi-l">OHP</div><div class="kpi-v" id="k-ohp">—</div><div class="kpi-s">هدف 75</div><div class="pbar"><div class="pfill" id="p-ohp" style="width:0"></div></div></div>
+    <div class="kpi"><div class="kpi-l">الجلسات</div><div class="kpi-v" id="k-sess" style="color:var(--blu)">0</div><div class="kpi-s">إجمالي</div></div>
+  </div>
+  <div class="padded">
+    <div class="card" style="margin-bottom:8px">
+      <div class="ctitle"><span>📈</span>تطور البنش بريس</div>
+      <div class="chart-box"><canvas id="ch-bench"></canvas></div>
+    </div>
+    <div class="card" style="margin-bottom:8px">
+      <div class="ctitle"><span>🎯</span>الأرقام الحالية مقارنة بالأهداف</div>
+      <div class="chart-box"><canvas id="ch-goals"></canvas></div>
+    </div>
+    <div class="card" style="margin-bottom:8px">
+      <div class="ctitle"><span>🦵</span>تطور الهاك سكوات</div>
+      <div class="chart-box"><canvas id="ch-squat"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span>🏆</span>أهداف البرنامج النهائية</div>
+      <div class="goals-list" id="goals-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ HISTORY ══════════ -->
+<div class="page" id="page-hist">
+  <div style="padding:14px 10px 10px">
+    <div style="font-size:20px;font-weight:900">السجل 📋</div>
+    <div style="font-size:11px;color:var(--txt2)">كل جلساتك المحفوظة</div>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- ══════════ AI ══════════ -->
+<div class="page" id="page-ai">
+  <div class="ai-wrap">
+    <div class="ai-msgs" id="ai-msgs">
+      <div class="msg ai">أهلاً! 💪 أنا مدربك الشخصي بالذكاء الاصطناعي.<br>أعرف برنامجك كامل وممكن أساعدك في:<br>• تمرينتك اليوم وإزاي تأديها صح<br>• نصيحة في تمرين معين أو ألم<br>• التغذية والتعافي والنوم<br>• إزاي تتخطى الـ plateau</div>
+    </div>
+    <div class="quick-btns">
+      <button class="qb" onclick="quickAsk('إيه تمرينتي اليوم؟')">تمريني اليوم؟</button>
+      <button class="qb" onclick="quickAsk('نصيحة في Progressive Overload')">Progressive Overload</button>
+      <button class="qb" onclick="quickAsk('إزاي أتعافى بسرعة؟')">التعافي</button>
+      <button class="qb" onclick="quickAsk('إيه أكل قبل التمرين؟')">أكل قبل التمرين</button>
+      <button class="qb" onclick="quickAsk('حاسس بألم في الكتف، إيه اللي أعمله؟')">ألم الكتف</button>
+    </div>
+    <div class="ai-bar">
+      <button class="ai-send" id="ai-btn" onclick="sendAI()">➤</button>
+      <textarea class="ai-in" id="ai-in" rows="1" placeholder="اسأل Claude AI..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SETTINGS ══════════ -->
+<div class="page" id="page-settings">
+  <div style="padding:14px 10px 8px">
+    <div style="font-size:20px;font-weight:900">الإعدادات ⚙️</div>
+    <div style="font-size:11px;color:var(--txt2)">خصّص البرنامج حسب احتياجاتك</div>
+  </div>
+
+  <div class="s-section">إعدادات البرنامج</div>
+  <div class="s-group">
+    <div class="s-row">
+      <div><div class="s-l">تاريخ بداية البرنامج</div><div class="s-hint">مايو 2026 — البرنامج يحسب يومك تلقائياً</div></div>
+      <input type="date" class="si" id="s-start" onchange="setSetting('startDate',this.value)">
+    </div>
+    <div class="s-row">
+      <div><div class="s-l">يوم الراحة الأسبوعي</div><div class="s-hint">اليوم اللي مش بتتمرن فيه</div></div>
+      <select class="si" id="s-rest" onchange="setSetting('restDay',this.value)">
+        <option value="4">الخميس</option>
+        <option value="5">الجمعة</option>
+        <option value="6">السبت</option>
+        <option value="0">الأحد</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="s-section">Claude AI</div>
+  <div class="s-group">
+    <div class="s-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <div><div class="s-l">مفتاح API (Anthropic)</div><div class="s-hint">من console.anthropic.com — يُحفظ على جهازك فقط</div></div>
+      <input type="password" class="si si-full" id="s-key" placeholder="sk-ant-api03-..." onchange="setSetting('apiKey',this.value)">
+    </div>
+    <div class="s-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+      <div><div class="s-l">Proxy URL (اختياري)</div><div class="s-hint">لو API مش شغال من المتصفح مباشرة</div></div>
+      <input type="url" class="si si-full" id="s-proxy" placeholder="https://my-proxy.example.com" onchange="setSetting('proxyUrl',this.value)">
+    </div>
+  </div>
+
+  <div class="s-section">البيانات</div>
+  <div class="s-group">
+    <div class="s-row">
+      <div><div class="s-l">حذف كل الجلسات</div><div class="s-hint">لا يمكن التراجع عن هذا الإجراء</div></div>
+      <button class="btn btn-r" onclick="resetData()">حذف</button>
+    </div>
+  </div>
+  <div style="height:10px"></div>
+</div>
+
+</div><!-- /pages -->
+<nav class="nav">
+  <button class="nb on" onclick="goPage('today',this)"><span class="ic">🏋️</span>اليوم</button>
+  <button class="nb" onclick="goPage('dash',this)"><span class="ic">📊</span>التقدم</button>
+  <button class="nb" onclick="goPage('hist',this)"><span class="ic">📋</span>السجل</button>
+  <button class="nb" onclick="goPage('ai',this)"><span class="ic">🤖</span>AI</button>
+  <button class="nb" onclick="goPage('settings',this)"><span class="ic">⚙️</span>إعدادات</button>
+</nav>
+</div><!-- /app -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  CONSTANTS
+// ════════════════════════════════════════════════
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const AR_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+const PHASES=[
+  {name:'المرحلة 1 — الأساس',      months:['May','June'],      deload:['June']},
+  {name:'المرحلة 2 — البناء',       months:['July','August'],   deload:['August']},
+  {name:'المرحلة 3 — القوة والحجم', months:['September','October'],deload:['October']},
+  {name:'المرحلة 4 — الحجم المتقدم',months:['November','December'],deload:['December']},
+  {name:'المرحلة 5 — التكثيف',      months:['January','February'],deload:['February']},
+  {name:'المرحلة 6 — الذروة',       months:['March','April'],   deload:['April']},
+];
+
+const WORKOUT_KEYS=['pushA','pullA','legsA','pushB','pullB','legsB'];
+const WORKOUT_INFO={
+  pushA:{name:'Push A 💪',  short:'PUSH A', muscles:'صدر · تراي · دلتا أمامي', ico:'🔴'},
+  pullA:{name:'Pull A 🔵',  short:'PULL A', muscles:'ظهر عريض · بايسبس', ico:'🔵'},
+  legsA:{name:'Legs A 🦵',  short:'LEGS A', muscles:'رباعية · عجل', ico:'🟢'},
+  pushB:{name:'Push B 💪',  short:'PUSH B', muscles:'أكتاف · تراي · صدر علوي', ico:'🟠'},
+  pullB:{name:'Pull B 🔵',  short:'PULL B', muscles:'ظهر سُمك · دلتا خلفي · بايسبس', ico:'🟣'},
+  legsB:{name:'Legs B 🦵',  short:'LEGS B', muscles:'هامسترينج · مؤخرة · عجل', ico:'🟡'},
+  rest: {name:'راحة 😴',    short:'راحة',   muscles:'استرح واستعد للغد', ico:'⬛'},
+};
+const WK_NOTE={
+  1:{cls:'base', txt:'BASELINE'},
+  2:{cls:'over', txt:'+2.5 كيلو / OVERLOAD'},
+  3:{cls:'vol',  txt:'+سيت / VOLUME'},
+  4:{cls:'peak', txt:'🔥 PEAK WEEK'},
+};
+const DELOAD_NOTE={cls:'deload', txt:'🔄 DELOAD'};
+
+// ════════════════════════════════════════════════
+//  FULL PROGRAM  (phase# → workoutKey → exercises)
+//  [name, baseSets, reps_target, base_weight_kg, isCompound, isSafeBack, note_ar]
+// ════════════════════════════════════════════════
+const P={
+ 1:{
+  pushA:[
+    ['Barbell Bench Press',   3,'10-12',20,1,0,'لوح الكتفين مضغوطين للخلف · القدمين ثابتين على الأرض · انزل البار على الصدر السفلي بببطء'],
+    ['Incline DB Press',      3,'10-12',10,1,0,'زاوية البنش 30 درجة · انزل الدمبل ببطء 3 ثواني · المرفقين بزاوية 45 درجة مش 90'],
+    ['Machine Chest Press',   3,'12-15',25,0,0,'تمرين ممتاز لتعلم تفعيل الصدر · تحكم في الرجوع ومتسيبش المقعد يرجع لوحده'],
+    ['DB Lateral Raises',     3,'12-15',4, 0,0,'ارفع بالكوع مش بالرسغ · وقف ثانية في الأعلى · انزل ببطء'],
+    ['Tricep Pushdown Cable', 3,'12-15',15,0,0,'المرفقين ثابتين جنب جسمك طول الوقت · لا تتحرك الكتف'],
+    ['Machine Chest Fly',     2,'15',   15,0,0,'ركز على الاستطالة في الأسفل · اضغط الصدر في الأعلى ببطء'],
+  ],
+  pullA:[
+    ['Lat Pulldown Wide Grip',3,'10-12',30,1,0,'اسحب للصدر العلوي · ابدأ الحركة بالظهر مش البايسبس · انحن للخلف قليلاً'],
+    ['Seated Cable Row',      3,'10-12',25,1,0,'اضغط لوح الكتفين في نهاية الحركة · وقف ثانية في الضغط'],
+    ['Single Arm DB Row',     3,'12',   10,1,1,'ضع الركبة على البنش للدعم · اسحب الكوع للورا والفوق · ظهرك ثابت مستقيم'],
+    ['Face Pulls Rope',       3,'15',   10,0,0,'دور الكتف للخارج في نهاية الحركة · مهم جداً لصحة مفصل الكتف'],
+    ['Barbell Bicep Curl',    3,'12',   10,0,0,'لا ترجرج الجسم · أداء صارم · انزل ببطء 3 ثواني في كل تكرار'],
+    ['Hammer Curl',           3,'12',   8, 0,0,'قبضة محايدة · يشتغل على الـ Brachialis تحت البايسبس'],
+  ],
+  legsA:[
+    ['Hack Squat Machine',    3,'10-12',40,1,1,'⚡ آمن على القطنية · الكتفين في المسند · الركبة تتبع اتجاه إصبع القدم'],
+    ['Leg Press',             3,'12-15',60,1,1,'⚡ آمن على القطنية · لا تقفل الركبة في الأعلى · القدمين في منتصف الصينية'],
+    ['Leg Extension',         3,'15',   25,0,0,'وقف ثانية في الأعلى لضغط الرباعية · انزل ببطء'],
+    ['Walking Lunges',        3,'12',   0, 1,0,'خطوة واسعة · الركبة الخلفية توصل قريب من الأرض · ظهر مستقيم'],
+    ['Seated Leg Curl',       3,'12-15',20,0,0,'اضغط الهامسترينج في الأسفل · وقف ثانية · انزل ببطء 3 ثواني'],
+    ['Standing Calf Raise',   4,'15-20',30,0,0,'نطاق حركة كامل من أعلى نقطة لأدنى نقطة · لا تقطع الحركة'],
+  ],
+  pushB:[
+    ['DB Shoulder Press',     3,'10-12',8, 1,0,'اجلس على بنش عشان يدعم ظهرك · ارفع لفوق بالكامل حتى القفل'],
+    ['Incline Barbell Press', 3,'12',   20,1,0,'زاوية 30 درجة · أخف من Push A · ركز على الصدر العلوي'],
+    ['Cable Lateral Raise',   3,'12-15',5, 0,0,'يد واحدة بالكابل · نطاق حركة أوسع من الدمبل · تحكم في النزول'],
+    ['DB Front Raises',       3,'12',   5, 0,0,'بالتناوب يمين وشمال · لا ترفع فوق مستوى الكتف · انزل ببطء'],
+    ['Overhead Tricep Ext',   3,'12-15',10,0,0,'حس بالاستطالة في الأسفل · اضغط التراي في الأعلى بشدة'],
+    ['Push-Ups',              3,'15',   0, 1,0,'المرفقين بزاوية 45 درجة · لو سهل روح لأقصى تكرار ممكن'],
+  ],
+  pullB:[
+    ['Cable Row Wide Grip',   3,'12',   25,1,0,'المرفقين واسعين للخارج · يشتغل على الظهر العلوي والدلتا الخلفية'],
+    ['Lat Pulldown Close',    3,'12',   28,1,0,'انحن للخلف قليلاً · اسحب المرفقين للأسفل والخلف'],
+    ['Machine Row',           3,'12-15',30,1,1,'⚡ آمن على القطنية · ركز على الضغط في نهاية الحركة'],
+    ['Reverse Fly Pec Deck',  3,'15',   10,0,0,'وزن خفيف · نطاق حركة كامل · الهدف الدلتا الخلفية'],
+    ['Preacher Curl EZ Bar',  3,'12',   15,0,0,'الذراع ثابت على المسند · نطاق حركة كامل من فوق لتحت'],
+    ['Cable Curl',            3,'12-15',10,0,0,'المرفقين ثابتين جنب جسمك · اضغط البايسبس في الأعلى'],
+  ],
+  legsB:[
+    ['Hip Thrust Barbell',    3,'12-15',40,1,1,'⚡ آمن على القطنية · ظهرك على البنش · ادفع بالكعب واضغط المؤخرة بشدة في الأعلى'],
+    ['Bulgarian Split Squat', 3,'10',   0, 1,0,'القدم الخلفية على البنش · القدم الأمامية بعيدة · ظهر مستقيم'],
+    ['Goblet Squat',          3,'12',   12,1,0,'امسك الدمبل أمام الصدر · عمق أكبر من السكوات العادي · ركبة تتبع القدم'],
+    ['Lying Leg Curl',        3,'12',   20,0,0,'نطاق حركة كامل · وقف ثانية في الأسفل · ارجع ببطء'],
+    ['Cable Pull-Through',    3,'15',   10,0,1,'⚡ آمن على القطنية · يشبه الـ RDL بدون ضغط على الظهر · ادفع الورك للخلف'],
+    ['Seated Calf Raise',     4,'15-20',20,0,0,'ثانيتين للفوق · ثانية حبس · ثانيتين للتحت · نطاق حركة كامل'],
+  ],
+ },
+ 2:{
+  pushA:[
+    ['Barbell Bench Press',   4,'8-10', 50,1,0,'زيادة من المرحلة الأولى · 3 ثواني للأسفل على كل تكرار · التحكم أساسي'],
+    ['Incline DB Press',      3,'10-12',16,1,0,'3 ثواني للأسفل على كل تكرار · حس بالاستطالة في الصدر العلوي'],
+    ['Cable Crossover',       3,'12',   12,0,0,'من فوق لتحت · ضغط الصدر في الأسفل · وقف ثانية في الضغط'],
+    ['Overhead Press BB',     3,'10',   30,1,0,'البطن مشدود · ارفع للأعلى بالكامل · لا تقوس ظهرك للخلف أبداً'],
+    ['Skull Crushers EZ',     3,'10-12',20,0,0,'انزل البار نحو الجبهة ببطء · المرفقين ثابتين في مكانهم'],
+    ['DB Lateral Raises',     3,'12-15',6, 0,0,'ميّل الجسم قليلاً للجانب لنطاق حركة أوسع · تحكم في النزول'],
+    ['Tricep Dips',           3,'10-12',0, 1,0,'جسمك مستقيم للأعلى للتركيز على التراي · المرفق قريب من الجسم'],
+  ],
+  pullA:[
+    ['Pull-Ups / Assisted',   4,'8-10', 0, 1,0,'مد الذراعين بالكامل في الأسفل · الذقن فوق البار في الأعلى · ببطء للأسفل'],
+    ['Chest-Supported Row',   4,'8-10', 16,1,1,'⚡ آمن تماماً على القطنية · صدرك على البنش المائل · اسحب المرفق للورا'],
+    ['Lat Pulldown Wide',     3,'10-12',40,1,0,'ابدأ الحركة بالظهر · اشعر بالـ Lats قبل ما البايسبس يشتغل'],
+    ['Face Pulls',            3,'15',   15,0,0,'دور الكتف للخارج في نهاية الحركة · أساسي لصحة الكتفين'],
+    ['Barbell Bicep Curl',    3,'10',   20,0,0,'انزل ببطء 3 ثواني · أداء صارم بدون هزازة'],
+    ['Incline DB Curl',       3,'12',   10,0,0,'البنش مائل للخلف لاستطالة البايسبس · يشتغل على الرأس الطويل'],
+  ],
+  legsA:[
+    ['Hack Squat Machine',    4,'8-10', 60,1,1,'⚡ آمن على القطنية · الكتفين في المسند · انزل عميق'],
+    ['Leg Press',             3,'12',   80,1,1,'⚡ آمن على القطنية · القدمين في المنتصف · اعمل Single Leg في آخر سيت'],
+    ['Leg Extension',         3,'12-15',35,0,0,'وقف ثانية في الأعلى لضغط الرباعية · انزل ببطء'],
+    ['Walking Lunges',        3,'12',   8, 1,0,'أضف دمبل خفيف · خطوة واسعة · الركبة الخلفية قريب من الأرض'],
+    ['Lying Leg Curl',        3,'12',   25,0,0,'وقف ثانيتين في الأسفل · ارجع ببطء · يقوّي الهامسترينج'],
+    ['Standing Calf Raise',   4,'15',   40,0,0,'زد وزن من المرحلة الأولى · نطاق حركة كامل دايماً'],
+  ],
+  pushB:[
+    ['DB Shoulder Press',     4,'10',   16,1,0,'قفل كامل في الأعلى · تقدر تعمله واقف أو قاعد · شد البطن'],
+    ['Incline Barbell Press', 3,'10',   40,1,0,'زاوية 30 درجة · تمرين الصدر العلوي الأهم في هذا اليوم'],
+    ['Pec Deck Machine Fly',  3,'12-15',25,0,0,'وقف ثانية في الضغط في الأعلى · انتبه للاستطالة في الأسفل'],
+    ['Arnold Press',          3,'10-12',12,1,0,'ابدأ بالراحتين أمامك وبدور للخارج وانت بترفع'],
+    ['Close Grip Bench',      3,'10-12',40,1,0,'القبضة أضيق من الكتفين · المرفقين قريبين من الجسم'],
+    ['Cable Lateral Raise',   3,'12',   7, 0,0,'يد واحدة بالكابل · نطاق حركة أفضل من الدمبل'],
+    ['Overhead Tricep Rope',  3,'10-12',15,0,0,'الحبل للخلف من فوق الرأس · حس بالاستطالة في الأسفل'],
+  ],
+  pullB:[
+    ['Machine Row',           4,'8-10', 45,1,1,'⚡ آمن جداً على القطنية · اضغط لوح الكتفين في نهاية الحركة · وقف ثانية'],
+    ['Cable Row V-Bar',       3,'10-12',35,1,0,'اضغط الظهر في نهاية الحركة · لا تميّل الجسم كثيراً للأمام'],
+    ['Single Arm DB Row',     3,'10',   22,1,1,'⚡ آمن · ركبتك على البنش للدعم · اسحب الكوع للورا'],
+    ['Reverse Fly Cable',     3,'12-15',8, 0,0,'يدين مع بعض · نطاق حركة كامل · الدلتا الخلفية'],
+    ['Hammer Curl',           3,'10-12',12,0,0,'Cross-body variation · اسحب نحو الكتف المقابل'],
+    ['Preacher Curl BB',      3,'10',   20,0,0,'نطاق حركة كامل · لا تحرك الذراع عن المسند · بدون زخم'],
+  ],
+  legsB:[
+    ['Hip Thrust Barbell',    4,'10-12',60,1,1,'⚡ آمن على القطنية · ادفع بالكعب · اضغط المؤخرة بشدة · وقف ثانية'],
+    ['Bulgarian Split Squat', 4,'8',    12,1,0,'أضف دمبل · القدم الأمامية بعيدة · انزل ببطء · ظهر مستقيم'],
+    ['Cable Pull-Through',    3,'12',   15,0,1,'⚡ آمن على القطنية · الحبل بين رجليك · ادفع الورك للخلف'],
+    ['Lying Leg Curl',        3,'12',   25,0,0,'نطاق كامل · وقف ثانية في الأسفل · عزل الهامسترينج'],
+    ['Leg Press High Foot',   3,'12',   80,1,1,'⚡ آمن · القدمين في الأعلى = تشغيل أكثر للمؤخرة والهامسترينج'],
+    ['Seated Calf Raise',     4,'15',   30,0,0,'بطيء ومتحكم · نطاق حركة كامل من فوق لتحت'],
+  ],
+ },
+ 3:{
+  pushA:[
+    ['Barbell Bench Press',   4,'6-8',  70,1,0,'نطاق قوة · حمل أثقل من المرحلة الثانية · التحكم في النزول مهم جداً'],
+    ['Incline Barbell Press', 4,'8',    55,1,0,'سيت إضافي مقارنة بالمرحلة الثانية · زيادة الحجم الكلي'],
+    ['Cable Crossover',       3,'12',   15,0,0,'اضغط الصدر بشدة في الأسفل · انزل ببطء ببطء'],
+    ['DB Shoulder Press',     4,'8',    20,1,0,'ضغط أثقل على الأكتاف هذه المرحلة · قفل كامل في الأعلى'],
+    ['Skull Crushers EZ',     3,'10',   28,0,0,'أثقل من المرحلة الثانية · المرفقين ثابتين · تحكم مطلق'],
+    ['Cable Lateral Raise',   3,'12',   9, 0,0,'كابل أحادي · نطاق حركة كامل · انزل ببطء للتحت'],
+    ['Weighted Dips',         3,'8-10', 10,1,0,'أضف حزام وزن أو دمبل بين رجليك · تراي compound قوي'],
+  ],
+  pullA:[
+    ['Weighted Pull-Ups',     4,'6-8',  5, 1,0,'أضف وزن لو بتعمل 10+ تكرار بوزن الجسم · ظهر للخلف'],
+    ['Chest-Supported Row',   4,'8',    22,1,1,'⚡ آمن على القطنية · الصدر على البنش المائل · اسحب المرفق للورا'],
+    ['Lat Pulldown Wide',     3,'10',   50,1,0,'مد الذراعين بالكامل في الأعلى · نطاق حركة كامل'],
+    ['Seated Cable Row',      3,'10',   45,1,0,'انزل ببطء 3 ثواني · اضغط الظهر في نهاية الحركة'],
+    ['Barbell Curl',          3,'8-10', 25,0,0,'تقدر تستخدم زخم بسيط في آخر 1-2 تكرار فقط'],
+    ['Cable Curl',            3,'12',   15,0,0,'المرفقين ثابتين · اضغط البايسبس في الأعلى وامشي ثانية'],
+  ],
+  legsA:[
+    ['Hack Squat Machine',    5,'5-6',  80,1,1,'⚡ آمن على القطنية · 5×5 للقوة · الكتفين في المسند · انزل عميق'],
+    ['Leg Press',             4,'10',   100,1,1,'⚡ آمن · هدف الـ 100 كيلو على اللج بريس'],
+    ['Leg Extension',         4,'12',   45,0,0,'Drop Set في آخر سيت · قلل الوزن 20% وكمّل لأقصى تكرار'],
+    ['Walking Lunges',        3,'12',   12,1,0,'أضف وزن · الخطوة الواسعة تشغّل الرباعية أكثر'],
+    ['Seated Leg Curl',       4,'10',   35,0,0,'3 ثواني للأسفل · اضغط في الأسفل وامشي ثانية'],
+    ['Standing Calf Raise',   5,'12-15',55,0,0,'أثقل عجل هذه المرحلة · نطاق حركة كامل ضروري'],
+  ],
+  pushB:[
+    ['Overhead Press BB',     4,'6-8',  45,1,0,'بدون دفع بالرجلين · قوة أكتاف خالصة · البطن مشدود'],
+    ['DB Bench Press',        3,'8-10', 26,1,0,'نطاق حركة أوسع من البار · حس بالاستطالة في الصدر'],
+    ['DB Lateral Raises',     4,'10-12',10,0,0,'أثقل من المرحلة الثانية مع الحفاظ على الأداء الصحيح'],
+    ['Arnold Press',          3,'10',   16,1,0,'الدفع للأعلى سريع · تحكم في النزول · دوران الكتف مهم'],
+    ['Close Grip Bench',      3,'8-10', 50,1,0,'تراي compound · أثقل من المرحلة الثانية · مرفق قريب'],
+    ['Overhead Tricep Cable', 3,'12',   25,0,0,'الحبل من فوق الرأس · استطالة ممتازة للتراي'],
+    ['Pec Deck Burnout',      3,'12-15',30,0,0,'سيت أخير · روح لأقصى تكرار · ضخ الدم في الصدر'],
+  ],
+  pullB:[
+    ['Machine Row Heavy',     4,'8',    55,1,1,'⚡ آمن على القطنية · حمّل أثقل من المرحلة الثانية · اضغط الكتفين'],
+    ['Single Arm DB Row',     4,'8',    28,1,1,'⚡ آمن · ثبّت الجسم · اسحب بقوة وانزل ببطء'],
+    ['Cable Row Wide Grip',   3,'10-12',40,1,0,'المرفقين واسعين للخارج · يشتغل الظهر العلوي والدلتا الخلفية'],
+    ['Reverse Fly Rear Delt', 3,'15',   12,0,0,'وزن خفيف · نطاق كامل · مهمة لصحة الكتفين'],
+    ['Preacher Curl',         3,'8-10', 25,0,0,'انزل ببطء 4 ثواني · الذراع ثابت على المسند دايماً'],
+    ['Hammer Curl Seated',    3,'10',   16,0,0,'قاعد لأداء صارم بدون زخم · قبضة محايدة'],
+  ],
+  legsB:[
+    ['Hip Thrust Barbell',    4,'8-10', 80,1,1,'⚡ آمن على القطنية · حمّل أثقل · اضغط المؤخرة بقوة · وقف ثانيتين'],
+    ['Bulgarian Split Squat', 4,'8',    18,1,0,'أضف وزن أكثر · انزل ببطء · الظهر مستقيم دايماً'],
+    ['Cable Pull-Through',    3,'12',   20,0,1,'⚡ آمن على القطنية · هامسترينج ومؤخرة ممتاز · ادفع الورك للخلف'],
+    ['Lying Leg Curl',        3,'12',   35,0,0,'اضغط الهامسترينج بشدة في الأسفل · انزل ببطء'],
+    ['Leg Press High Foot',   3,'12',   100,1,1,'⚡ آمن · القدمين عاليين = مؤخرة وهامسترينج أكثر'],
+    ['Seated Calf Raise',     4,'15',   40,0,0,'أضف وزن من المرحلة الثانية · تحكم في كل تكرار'],
+  ],
+ },
+ 4:{
+  pushA:[
+    ['Barbell Bench Press',   5,'5-6',  80,1,0,'حمل عالي · قريب من الماكسيمم · لا تتساهل في التقنية أبداً'],
+    ['Incline DB Press',      4,'8',    28,1,0,'Drop Set في آخر سيت · قلل 20% وكمّل لأقصى تكرار'],
+    ['Cable Crossover 3Pos',  3,'12',   18,0,0,'3 زوايا في نفس الجلسة: عالي ومتوسط ومنخفض'],
+    ['DB Shoulder Press',     4,'8',    24,1,0,'وقف ثانية في الأعلى · ثانيتين للتحت · Tempo training'],
+    ['Close Grip Bench',      4,'8',    55,1,0,'أثقل من المرحلة الثالثة · التركيز على التراي'],
+    ['Cable Lateral Raise',   4,'12',   10,0,0,'Myo-Reps: 15 → ارتاح 10ث → 5 → ارتاح → 5'],
+    ['Overhead Tricep Rope',  3,'10',   25,0,0,'الرأس الطويل للتراي · استطالة ممتازة في الأسفل'],
+  ],
+  pullA:[
+    ['Weighted Pull-Ups',     5,'6',    10,1,0,'بناء القوة في البول أب · الهدف زيادة الوزن تدريجياً'],
+    ['Chest-Supported Row',   4,'8',    26,1,1,'⚡ آمن على القطنية · صدرك على البنش · اسحب بقوة للورا'],
+    ['Cable Row V-Bar',       3,'10',   45,1,0,'انزل ببطء 3 ثواني · اضغط الظهر في نهاية الحركة'],
+    ['Lat Pulldown Wide',     3,'10-12',55,1,0,'نطاق حركة كامل · مد الذراعين بالكامل في الأعلى'],
+    ['Barbell Curl 21s',      3,'21',   25,0,0,'7 نصف سفلي + 7 نصف علوي + 7 كامل = 21 تكرار في سيت'],
+    ['Cable Curl',            3,'12',   18,0,0,'عزل خالص · المرفقين ثابتين · اضغط في الأعلى'],
+  ],
+  legsA:[
+    ['Hack Squat Machine',    5,'4-5',  90,1,1,'⚡ آمن على القطنية · أقرب لماكسيمم الهاك سكوات · نزول عميق'],
+    ['Leg Press Widowmaker',  1,'20',   80,1,1,'⚡ 20 تكرار متواصل بدون وقوف · حرق شديد'],
+    ['Leg Press',             3,'12',   120,1,1,'⚡ زيادة تدريجية · لج بريس عالي الحجم'],
+    ['Leg Extension Drop',    4,'12',   50,0,0,'Drop Set: قلل 20% في منتصف السيت وكمّل'],
+    ['Seated Leg Curl',       4,'10',   40,0,0,'هامسترينج ثقيل · 3 ثواني للأسفل على كل تكرار'],
+    ['Standing Calf Raise',   5,'12',   70,0,0,'عجل ثقيل · نطاق كامل · لا تقطع الحركة'],
+  ],
+  pushB:[
+    ['Overhead Press BB',     5,'5',    55,1,0,'أداء صارم · بدون دفع رجل إطلاقاً · قوة أكتاف خالصة'],
+    ['Incline Barbell Press', 4,'8',    65,1,0,'ضغط أكتاف عالي · كلا الضغطين في نفس الجلسة'],
+    ['Pec Deck Heavy',        3,'10-12',40,0,0,'اضغط في نهاية الحركة بشدة · ثانية انتظار في الضغط'],
+    ['Arnold Press',          4,'10',   20,1,0,'حجم على الأكتاف · صحة المفصل مهمة هذه المرحلة'],
+    ['Weighted Dips',         4,'8',    15,1,0,'وزن إضافي · نطاق حركة كامل دايماً'],
+    ['Rear Delt Fly Cable',   3,'15',   12,0,0,'لا تتجاهل صحة الكتفين أبداً · الدلتا الخلفية ضرورية'],
+    ['Tricep Pushdown',       3,'12',   30,0,0,'سيت أخير للحرق · روح لأقصى تكرار'],
+  ],
+  pullB:[
+    ['Machine Row Heavy',     5,'6-8',  65,1,1,'⚡ آمن جداً على القطنية · حمّل أقصى ما تقدر مع الأداء الصحيح'],
+    ['Single Arm DB Row',     4,'8',    34,1,1,'⚡ آمن · ثقيل · شد الجذع بقوة · اسحب الكوع للأعلى والخلف'],
+    ['Cable Row Wide Grip',   3,'10-12',45,1,0,'المرفقين للخارج · يشتغل الظهر العلوي والدلتا الخلفية'],
+    ['Face Pulls',            3,'15',   20,0,0,'لا تتجاهل هذا التمرين أبداً · صحة الكتفين أولاً'],
+    ['Preacher Curl',         4,'8',    30,0,0,'أثقل بريتشر · ذراعك ثابت على المسند · لا زخم'],
+    ['Hammer Curl Cross',     3,'10',   18,0,0,'اسحب نحو الكتف المقابل · Brachialis ممتاز'],
+  ],
+  legsB:[
+    ['Hip Thrust Barbell',    5,'8',    100,1,1,'🎯 هدف الـ 100 كيلو هيب ثراست · اضغط المؤخرة بقوة في الأعلى'],
+    ['Bulgarian Split Squat', 4,'8',    22,1,0,'أثقل · نزول بطيء ومتحكم · الظهر مستقيم طول الوقت'],
+    ['Cable Pull-Through',    4,'12',   25,0,1,'⚡ آمن على القطنية · ادفع الورك للخلف بقوة'],
+    ['Lying Leg Curl',        3,'12',   35,0,0,'اضغط في الأسفل · انزل ببطء ببطء'],
+    ['Leg Press High Foot',   3,'12',   120,1,1,'⚡ القدمين عاليين · مؤخرة وهامسترينج أكثر'],
+    ['Seated Calf Raise',     4,'12',   50,0,0,'أثقل عجل قاعد حتى الآن · تحكم كامل'],
+  ],
+ },
+ 5:{
+  pushA:[
+    ['Barbell Bench Press',   5,'4',    90,1,0,'تكثيف القوة · قريب جداً من الماكسيمم · أداء مثالي لازم'],
+    ['Incline DB Press',      4,'8',    32,1,0,'Drop Set في كل سيت · تحكم في كل جزء من الحركة'],
+    ['Cable Crossover 3Pos',  4,'12',   20,0,0,'الـ 3 زوايا في نفس الجلسة للحصول على تغطية كاملة للصدر'],
+    ['DB Shoulder Press',     4,'8',    26,1,0,'أكتاف ثقيلة · قاعد للثبات · قفل كامل في الأعلى'],
+    ['Weighted Dips',         4,'6-8',  20,1,0,'أقصى قوة على الديبس · وزن إضافي عالي'],
+    ['Lateral Raises Heavy',  4,'10-12',14,0,0,'Partial reps في الأعلى للحرق الإضافي على الأكتاف'],
+    ['Overhead Tricep Cable', 4,'8-10', 30,0,0,'Stretch position · الرأس الطويل للتراي · اضغط في الأعلى'],
+  ],
+  pullA:[
+    ['Weighted Pull-Ups',     5,'5',    15,1,0,'بول أب بوزن إضافي عالي · أقصى قوة'],
+    ['Chest-Supported Row',   5,'6',    30,1,1,'⚡ آمن على القطنية · أثقل chest-supported row حتى الآن'],
+    ['Lat Pulldown Neutral',  3,'10',   60,1,0,'قبضة محايدة = بايسبس + لاتس معاً'],
+    ['Seated Row Pause',      3,'10',   50,1,0,'وقف ثانيتين في الضغط · Tempo training للظهر'],
+    ['Barbell Curl',          4,'8',    30,0,0,'أقصى حمل صارم على البايسبس · لا زخم'],
+    ['Incline DB Curl',       3,'10',   14,0,0,'نطاق حركة طويل · الرأس الطويل للبايسبس'],
+  ],
+  legsA:[
+    ['Hack Squat Pause',      5,'5',    95,1,1,'⚡ آمن على القطنية · Pause 2 ثانية في الأسفل · يبني قوة انفجارية'],
+    ['Leg Press Heavy',       4,'10',   130,1,1,'⚡ هدف 130 كيلو لج بريس · قدمين في منتصف الصينية'],
+    ['Leg Extension',         4,'12',   55,0,0,'Drop Set في آخر سيتين · اشتغل على الرباعية بشدة'],
+    ['Walking Lunges Heavy',  3,'12',   16,1,0,'أثقل لانجيز · الخطوة الواسعة ضرورية'],
+    ['Seated Leg Curl',       4,'10',   45,0,0,'انزل 4 ثواني · الهامسترينج الثقيل'],
+    ['Standing Calf Raise',   5,'12',   80,0,0,'هدف 80 كيلو عجل · نطاق كامل دايماً'],
+  ],
+  pushB:[
+    ['Overhead Press BB',     5,'4',    65,1,0,'أداء صارم خالص · بدون أي دفع بالرجلين · قوة أكتاف 100%'],
+    ['Close Grip Bench',      4,'6',    65,1,0,'أقصى قوة تراي · الحمل الثقيل الآن'],
+    ['Incline Cable Fly',     4,'12',   15,0,0,'الكابل يوفر توتر ثابت على الصدر طول نطاق الحركة'],
+    ['Arnold Press',          4,'8',    22,1,0,'أرنولد ثقيل · دوران كامل · صحة الكتفين مهمة'],
+    ['DB Bench Pause',        3,'8',    30,1,0,'وقف ثانيتين في الأسفل · يبني القوة من الصفر'],
+    ['Skull Crusher EZ',      4,'8',    35,0,0,'أثقل skull crusher · المرفقين ثابتين للأعلى'],
+    ['Lateral Raise Myo',     3,'15+5', 12,0,0,'15 تكرار → ارتاح 10ث → 5 تكرار → ارتاح → 5 مرة أخرى'],
+  ],
+  pullB:[
+    ['Machine Row Max',       4,'5',    75,1,1,'⚡ آمن على القطنية · أقصى حمل على المشين رو · اضغط الكتفين'],
+    ['Single Arm Cable Row',  3,'10',   25,1,1,'⚡ آمن · كابل بيد واحدة · نطاق حركة كامل · لا دوران في الجذع'],
+    ['Lat Pulldown Wide',     3,'10',   62,1,0,'نطاق حركة كامل · مد الذراعين للأعلى بالكامل'],
+    ['Reverse Fly Cable',     3,'15',   14,0,0,'دلتا خلفية · لا تتجاهل هذا التمرين أبداً'],
+    ['Preacher Curl Heavy',   4,'6-8',  35,0,0,'أثقل بريتشر · ذراعك ثابت · لا زخم إطلاقاً'],
+    ['Cable Hammer Curl',     3,'10',   20,0,0,'الحبل بقبضة محايدة · Brachialis ذروة'],
+  ],
+  legsB:[
+    ['Hip Thrust Heavy',      5,'8',    120,1,1,'🎯 هدف الـ 120 كيلو هيب ثراست · اضغط المؤخرة بأقصى قوة'],
+    ['Bulgarian Split Squat', 4,'8',    26,1,0,'أثقل · نزول بطيء · ظهر مستقيم دايماً'],
+    ['Cable Pull-Through',    4,'12',   30,0,1,'⚡ آمن على القطنية · ادفع الورك للخلف بقوة · نطاق كامل'],
+    ['Lying Leg Curl',        3,'12',   40,0,0,'أثقل ليينج ليج كيرل · اضغط بشدة في الأسفل'],
+    ['Leg Press High Foot',   4,'10',   140,1,1,'⚡ القدمين عاليين · مؤخرة وهامسترينج ذروة'],
+    ['Seated Calf Raise',     4,'12',   60,0,0,'هدف 60 كيلو سيتد كالف · تحكم كامل'],
+  ],
+ },
+ 6:{
+  pushA:[
+    ['Barbell Bench Press',   5,'3',    100,1,0,'🎯 هدف الـ 100 كيلو بنش بريس! أقصى جهد · نهاية البرنامج'],
+    ['Incline Barbell Press', 4,'6',    75,1,0,'أقوى إنكلاين في حياتك · ركز على الصدر العلوي'],
+    ['Cable Crossover 3Pos',  4,'10-12',22,0,0,'تغطية كاملة للصدر · الـ 3 زوايا في نفس الجلسة'],
+    ['DB Shoulder Press',     5,'6',    30,1,0,'ضغط أكتاف ثقيل · قاعد لأداء مثالي'],
+    ['Weighted Dips',         4,'6',    25,1,0,'قريب من وزن جسمك إضافي · أقصى قوة ديبس'],
+    ['Lateral Raises Peak',   4,'10',   16,0,0,'أكتاف عريضة · أثقل لاترال رايز في البرنامج'],
+    ['Overhead Tricep Cable', 4,'8',    35,0,0,'أقصى تراي · ذروة البرنامج'],
+  ],
+  pullA:[
+    ['Weighted Pull-Ups',     5,'4-5',  20,1,0,'🎯 هدف +20 كيلو Pull-Up! ذروة قوة الظهر'],
+    ['Chest-Supported Row',   5,'5',    34,1,1,'⚡ آمن على القطنية · أثقل row في البرنامج'],
+    ['Lat Pulldown Wide',     3,'10',   65,1,0,'حجم نهائي على الـ Lat Pulldown · نطاق كامل'],
+    ['Seated Row Pause',      3,'10',   55,1,0,'وقف + ضغط في نهاية الحركة · ذروة ظهر'],
+    ['Barbell Curl',          4,'6',    35,0,0,'🎯 أقوى بايسبس curl في البرنامج · لا زخم'],
+    ['Incline DB Curl',       3,'8',    16,0,0,'استطالة كاملة للبايسبس · ذروة النهاية'],
+  ],
+  legsA:[
+    ['Hack Squat Peak',       5,'3',    100,1,1,'🎯 هدف الـ 100 كيلو Hack Squat! آمن على القطنية · ذروة الرباعية'],
+    ['Leg Press Peak',        4,'10',   150,1,1,'🎯 هدف الـ 150 كيلو Leg Press!'],
+    ['Leg Extension',         4,'12',   60,0,0,'أثقل ليج إكستنشن · ذروة عزل الرباعية'],
+    ['Walking Lunges Peak',   3,'12',   18,1,0,'أثقل لانجيز في البرنامج · ظهر مستقيم'],
+    ['Seated Leg Curl',       4,'10',   50,0,0,'🎯 50 كيلو ليج كيرل · ذروة الهامسترينج'],
+    ['Standing Calf Raise',   5,'12',   100,0,0,'🎯 هدف الـ 100 كيلو Calf Raise!'],
+  ],
+  pushB:[
+    ['Overhead Press BB',     5,'3',    75,1,0,'🎯 هدف الـ 75 كيلو OHP! أداء صارم · لحظة الحقيقة'],
+    ['Close Grip Bench',      4,'5',    75,1,0,'أقوى تراي compound في البرنامج · حمل عالي جداً'],
+    ['Incline Cable Fly',     4,'12',   18,0,0,'توتر ثابت على الصدر · صدر ذروة'],
+    ['Arnold Press',          4,'8',    26,1,0,'أقوى أرنولد بريس في البرنامج · صحة الكتفين أولاً'],
+    ['Skull Crusher Heavy',   4,'6-8',  40,0,0,'أثقل skull crusher · ذروة التراي'],
+    ['DB Bench Pause',        3,'8',    34,1,0,'وقف ثانيتين · Pause bench يبني قوة انفجارية'],
+    ['Lateral Raise Myo',     3,'15+5', 14,0,0,'إرهاق كامل للأكتاف · ذروة البرنامج'],
+  ],
+  pullB:[
+    ['Machine Row Peak',      5,'4',    80,1,1,'🎯 آمن على القطنية · 80 كيلو Machine Row! أقصى ضغط ظهر'],
+    ['Single Arm DB Row',     4,'8',    40,1,1,'🎯 40 كيلو Single Arm Row! ذروة البرنامج'],
+    ['Cable Row Wide',        3,'10',   55,1,0,'ظهر علوي ودلتا خلفية · حجم نهائي'],
+    ['Reverse Fly Myo',       3,'15+5', 14,0,0,'إرهاق كامل للدلتا الخلفية · لا تتجاهل صحة الكتفين'],
+    ['Preacher Curl Max',     4,'5-6',  40,0,0,'🎯 40 كيلو Preacher Curl! ذروة البايسبس'],
+    ['Cable Hammer Curl',     3,'10',   25,0,0,'سيت أخير · Brachialis ذروة · اضغط بقوة'],
+  ],
+  legsB:[
+    ['Hip Thrust Peak',       5,'8',    140,1,1,'🎯 هدف الـ 140 كيلو Hip Thrust! ذروة المؤخرة'],
+    ['Bulgarian Split Squat', 4,'6',    30,1,0,'🎯 30 كيلو · أثقل unilateral في البرنامج'],
+    ['Cable Pull-Through',    4,'10',   35,0,1,'⚡ آمن على القطنية · 🎯 ذروة الهامسترينج والمؤخرة'],
+    ['Lying Leg Curl',        4,'10',   45,0,0,'🎯 45 كيلو ليينج ليج كيرل · ذروة الهامسترينج'],
+    ['Leg Press High Foot',   4,'10',   160,1,1,'🎯 160 كيلو لج بريس · مؤخرة وهامسترينج قمة'],
+    ['Seated Calf Raise',     5,'12',   70,0,0,'🎯 آخر جلسة عجل في البرنامج · أعطها كل شيء!'],
+  ],
+ },
+};
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+const SK='gymtrack_v4';
+let ST={sessions:[],settings:{startDate:'',restDay:'5',apiKey:'',proxyUrl:''}};
+let selectedWorkoutKey=null;  // which workout is shown in Today
+let selectedDate=null;        // actual date object for the shown workout
+
+function load(){
+  try{const d=localStorage.getItem(SK);if(d)ST=JSON.parse(d);}catch(e){}
+  applySettings();
+}
+function save(){try{localStorage.setItem(SK,JSON.stringify(ST));}catch(e){}}
+function setSetting(k,v){ST.settings[k]=v;save();}
+function applySettings(){
+  const s=ST.settings;
+  const sd=document.getElementById('s-start'); if(sd)sd.value=s.startDate||'';
+  const rd=document.getElementById('s-rest');  if(rd)rd.value=s.restDay||'5';
+  const ak=document.getElementById('s-key');   if(ak)ak.value=s.apiKey||'';
+  const px=document.getElementById('s-proxy'); if(px)px.value=s.proxyUrl||'';
+}
+
+// ════════════════════════════════════════════════
+//  PROGRAM LOGIC
+// ════════════════════════════════════════════════
+function getPhase(date){
+  const mn=MN[date.getMonth()];
+  for(let i=0;i<PHASES.length;i++)if(PHASES[i].months.includes(mn))return{idx:i,...PHASES[i]};
+  return{idx:0,...PHASES[0]};
+}
+
+function getWeekNum(date){
+  return Math.min(Math.ceil(date.getDate()/7),4);
+}
+
+function isDeloadWeek(date){
+  const ph=getPhase(date);
+  const wk=getWeekNum(date);
+  return wk===4&&ph.deload.includes(MN[date.getMonth()]);
+}
+
+function isPeakWeek(date){
+  return getWeekNum(date)===4&&!isDeloadWeek(date);
+}
+
+function getStartDate(){
+  if(ST.settings.startDate)return new Date(ST.settings.startDate);
+  const n=new Date();
+  return new Date(n.getFullYear(),4,1); // May 1
+}
+
+function getWorkoutForDate(date){
+  const restDay=parseInt(ST.settings.restDay||'5');
+  if(date.getDay()===restDay)return'rest';
+  const start=getStartDate();
+  let count=0;
+  const cur=new Date(start);
+  while(cur<date){
+    if(cur.getDay()!==restDay)count++;
+    cur.setDate(cur.getDate()+1);
+  }
+  return WORKOUT_KEYS[count%6];
+}
+
+// Build 7-day week array (Mon–Sun or starting from today-3)
+function getWeekDays(centerDate){
+  const days=[];
+  // show this week Mon-Sun
+  const d=new Date(centerDate);
+  const dow=d.getDay(); // 0=sun
+  const monday=new Date(d);
+  monday.setDate(d.getDate()-((dow+6)%7)); // go to Monday
+  for(let i=0;i<7;i++){
+    const dd=new Date(monday);
+    dd.setDate(monday.getDate()+i);
+    const wk=getWorkoutForDate(dd);
+    days.push({date:dd,workoutKey:wk});
+  }
+  return days;
+}
+
+function getTargetWeight(baseW,wk,isDeload){
+  if(!baseW)return 0;
+  if(isDeload)return Math.round(baseW*0.6*2)/2;
+  return baseW+Math.max(0,(wk-1))*2.5;
+}
+
+function getTargetSets(baseSets,wk,isDeload,compound){
+  if(isDeload)return 2;
+  if(wk===3&&compound)return Math.min(baseSets+1,6);
+  return baseSets;
+}
+
+function calcNext(lastW,lastR,repsStr){
+  const w=parseFloat(lastW)||0;
+  const r=parseInt(lastR)||0;
+  if(!w)return'—';
+  let mn=10,mx=12;
+  const s=String(repsStr);
+  if(s.includes('-')){const p=s.split('-');mn=parseInt(p[0]);mx=parseInt(p[1]);}
+  else{mn=mx=parseInt(s)||12;}
+  if(r>=mx)return`✅ +2.5 كيلو → ${w+2.5} كيلو`;
+  if(r>=mn)return`💪 نفس الوزن ${w}kg + تكرار إضافي`;
+  return`🎯 كرر ${w}kg · ركز على الأداء`;
+}
+
+// ════════════════════════════════════════════════
+//  TODAY PAGE
+// ════════════════════════════════════════════════
+function renderToday(forDate){
+  const today=new Date();
+  const showDate=forDate||today;
+  selectedDate=showDate;
+
+  const isToday=showDate.toDateString()===today.toDateString();
+  const wkKey=getWorkoutForDate(showDate);
+  selectedWorkoutKey=wkKey;
+
+  const ph=getPhase(showDate);
+  const wk=getWeekNum(showDate);
+  const isDeload=isDeloadWeek(showDate);
+  const isPeak=isPeakWeek(showDate);
+
+  // Header
+  document.getElementById('h-phase').textContent=ph.name;
+  const info=WORKOUT_INFO[wkKey]||WORKOUT_INFO.rest;
+  document.getElementById('h-dayname').textContent=info.name;
+  document.getElementById('h-muscles').textContent=info.muscles;
+  const dateStr=showDate.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('h-date').textContent=(isToday?'اليوم · ':'')+dateStr;
+
+  // Week number + note
+  document.getElementById('wk-num').textContent=wk;
+  const wnEl=document.getElementById('wk-note');
+  const wnInfo=isDeload?DELOAD_NOTE:(isPeak?{cls:'peak',txt:'🔥 PEAK WEEK'}:WK_NOTE[wk]||WK_NOTE[1]);
+  wnEl.className='wk-note '+wnInfo.cls;
+  wnEl.textContent=wnInfo.txt;
+
+  // Week strip
+  buildWeekStrip(showDate);
+
+  // Exercises
+  buildExercises(wkKey,ph,wk,isDeload,isPeak,showDate);
+}
+
+function buildWeekStrip(showDate){
+  const today=new Date();
+  const days=getWeekDays(showDate);
+  const isToday=d=>d.toDateString()===today.toDateString();
+  const isSelected=d=>d.toDateString()===showDate.toDateString();
+  const strip=document.getElementById('week-strip');
+  strip.innerHTML=days.map(({date,workoutKey})=>{
+    const cls=['wd'];
+    if(isToday(date))cls.push('today');
+    else if(isSelected(date))cls.push('selected');
+    if(workoutKey==='rest')cls.push('rest-d');
+    const info=WORKOUT_INFO[workoutKey]||WORKOUT_INFO.rest;
+    const arDay=AR_DAYS[date.getDay()].slice(0,3);
+    return`<div class="${cls.join(' ')}" onclick="renderToday(new Date('${date.toISOString()}'))">
+      <div class="wd-label">${arDay}</div>
+      <div class="wd-ico">${info.ico}</div>
+      <div class="wd-name">${info.short}</div>
+    </div>`;
+  }).join('');
+}
+
+function buildExercises(wkKey,ph,wk,isDeload,isPeak,date){
+  const content=document.getElementById('ex-content');
+  const btn=document.getElementById('btn-save');
+
+  if(wkKey==='rest'){
+    content.innerHTML=`<div class="rest-screen">
+      <div class="rest-ico">😴</div>
+      <div class="rest-title">يوم الراحة</div>
+      <div class="rest-sub">العضلات بتكبر وقت الراحة مش التمرين.<br>استرح كويس واكل بروتين كافي.<br>نم ٨ ساعات على الأقل.<br><br>بكرة بيكون أقوى! 💪</div>
+    </div>`;
+    btn.disabled=true;
+    return;
+  }
+  btn.disabled=false;
+
+  const phNum=ph.idx+1;
+  const exList=P[phNum]?P[phNum][wkKey]:null;
+  if(!exList){content.innerHTML='<div class="empty">لا يوجد بيانات لهذا التمرين</div>';return;}
+
+  const wkBanner=isDeload
+    ?'<div style="background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.25);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:var(--red)"><strong>🔄 أسبوع الديلود:</strong> 2 سيت فقط بـ 60% من وزن الأسبوع 3. جسمك محتاج هذه الراحة.</div>'
+    :isPeak
+    ?'<div style="background:rgba(255,215,64,.08);border:1px solid rgba(255,215,64,.25);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:var(--yel)"><strong>🔥 أسبوع الذروة:</strong> اكسر رقمك الشخصي على كل تمرين. أقصى جهد!</div>'
+    :wk===2
+    ?'<div style="background:rgba(68,138,255,.08);border:1px solid rgba(68,138,255,.2);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:var(--blu)"><strong>📈 أسبوع الزيادة:</strong> أضف 2.5 كيلو على كل تمرين أو +1-2 تكرار لو الوزن ثقيل.</div>'
+    :wk===3
+    ?'<div style="background:rgba(206,147,216,.08);border:1px solid rgba(206,147,216,.2);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:var(--pur)"><strong>💪 أسبوع الحجم:</strong> أضف سيت إضافي على كل كمباوند. حافظ على الوزن أو زد 2.5.</div>'
+    :'<div style="background:var(--c2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:11px;color:var(--txt2)"><strong>📋 أسبوع الأساس:</strong> استخدم وزن مريح. سجّل كل وزن رفعته في الخانات الخضراء.</div>';
+
+  const rows=exList.map((ex,idx)=>{
+    const[name,baseSets,reps,baseW,compound,safeBack,note]=ex;
+    const sets=getTargetSets(baseSets,wk,isDeload,compound);
+    const w=getTargetWeight(baseW,wk,isDeload);
+    const typeLabel=compound?'Compound':'Isolation';
+    const typeCls=compound?'c':'i';
+    const safeTag=safeBack?'<span class="badge s">⚡ آمن على القطنية</span>':'';
+
+    let setsRows='';
+    for(let s=1;s<=sets;s++){
+      setsRows+=`<div class="ex-set-row" id="row_${idx}_${s}">
+        <div class="set-n">${s}</div>
+        <div class="tgt">${reps}</div>
+        <div class="tgt">${w||'BW'}</div>
+        <input class="inp" type="number" id="r_${idx}_${s}" placeholder="—" min="0" max="200" inputmode="numeric" oninput="onInput(${idx},${s})">
+        <input class="inp" type="number" id="w_${idx}_${s}" placeholder="—" min="0" max="500" step="0.5" inputmode="decimal" oninput="onInput(${idx},${s})">
+      </div>`;
+    }
+
+    return`<div class="ex-item" id="exitem_${idx}">
+      <div class="ex-top">
+        <div class="ex-name">${name}</div>
+        <div class="ex-badges">${safeTag}<span class="badge ${typeCls}">${typeLabel}</span></div>
+      </div>
+      <div class="ex-note">${note}</div>
+      <div class="ex-table">
+        <div class="ex-table-hdr">
+          <div class="eth">#</div>
+          <div class="eth">الهدف Reps</div>
+          <div class="eth">الهدف كيلو</div>
+          <div class="eth" style="color:var(--grn)">✍ Reps</div>
+          <div class="eth" style="color:var(--grn)">✍ كيلو</div>
+        </div>
+        ${setsRows}
+      </div>
+      <div class="ex-foot">
+        <span class="done-check" id="chk_${idx}">✅</span>
+        <span class="next-hint" id="nxt_${idx}">الجلسة القادمة: —</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  content.innerHTML=wkBanner+rows;
+}
+
+function onInput(ei,si){
+  const rEl=document.getElementById(`r_${ei}_${si}`);
+  const wEl=document.getElementById(`w_${ei}_${si}`);
+  if(rEl?.value)rEl.classList.add('ok');
+  if(wEl?.value)wEl.classList.add('ok');
+
+  // Check if whole exercise is done
+  const ph=getPhase(selectedDate||new Date());
+  const exList=P[ph.idx+1]?.[selectedWorkoutKey];
+  if(!exList)return;
+  const ex=exList[ei];
+  if(!ex)return;
+  const wk=getWeekNum(selectedDate||new Date());
+  const isDeload=isDeloadWeek(selectedDate||new Date());
+  const sets=getTargetSets(ex[1],wk,isDeload,ex[4]);
+  let allDone=true;
+  for(let s=1;s<=sets;s++){
+    if(!document.getElementById(`w_${ei}_${s}`)?.value)allDone=false;
+  }
+  const chk=document.getElementById(`chk_${ei}`);
+  if(chk)chk.className=`done-check${allDone?' on':''}`;
+
+  // Update next hint from last set of this exercise
+  const lastW=document.getElementById(`w_${ei}_${sets}`)?.value;
+  const lastR=document.getElementById(`r_${ei}_${sets}`)?.value;
+  if(lastW){
+    const hint=calcNext(lastW,lastR,ex[2]);
+    const nxt=document.getElementById(`nxt_${ei}`);
+    if(nxt)nxt.textContent='الجلسة القادمة: '+hint;
+  }
+}
+
+function saveSession(){
+  if(!selectedWorkoutKey||selectedWorkoutKey==='rest'){toast('لا يوجد تمرين اليوم!');return;}
+  const ph=getPhase(selectedDate||new Date());
+  const phNum=ph.idx+1;
+  const exList=P[phNum]?.[selectedWorkoutKey];
+  if(!exList)return;
+  const wk=getWeekNum(selectedDate||new Date());
+  const isDeload=isDeloadWeek(selectedDate||new Date());
+  const isPeak=isPeakWeek(selectedDate||new Date());
+  const logged=[];
+  exList.forEach((ex,ei)=>{
+    const sets=getTargetSets(ex[1],wk,isDeload,ex[4]);
+    const setsData=[];
+    for(let s=1;s<=sets;s++){
+      const r=document.getElementById(`r_${ei}_${s}`)?.value;
+      const w=document.getElementById(`w_${ei}_${s}`)?.value;
+      if(r||w)setsData.push({reps:r||'',weight:w||''});
+    }
+    if(setsData.length)logged.push({name:ex[0],repsTarget:ex[2],sets:setsData});
+  });
+  if(!logged.length){toast('سجّل أوزانك الأول! 📝');return;}
+  ST.sessions.push({
+    date:(selectedDate||new Date()).toISOString().slice(0,10),
+    workoutKey:selectedWorkoutKey,phaseNum:phNum,weekNum:wk,isDeload,isPeak,
+    exercises:logged,
+  });
+  save();
+  toast('تم الحفظ ✓ 💪 عمل رائع!');
+  setTimeout(()=>goPage('hist',document.querySelectorAll('.nb')[2]),800);
+}
+
+// ════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════
+const GOALS={bench:100,squat:100,hip:140,pull:20,ohp:75};
+const LIFT_KW={bench:'Bench Press',squat:'Hack Squat',hip:'Hip Thrust',pull:'Pull-Up',ohp:'Overhead Press'};
+let chBench=null,chGoals=null,chSquat=null;
+
+function getBest(kw){
+  let best=null;
+  ST.sessions.forEach(s=>s.exercises.forEach(ex=>{
+    if(ex.name.toLowerCase().includes(kw.toLowerCase()))
+      ex.sets.forEach(set=>{const w=parseFloat(set.weight);if(!isNaN(w)&&(best===null||w>best))best=w;});
+  }));
+  return best;
+}
+
+function getHistory(kw,limit=12){
+  const pts=[];
+  ST.sessions.forEach(s=>{
+    s.exercises.forEach(ex=>{
+      if(ex.name.toLowerCase().includes(kw.toLowerCase())){
+        let mx=0;
+        ex.sets.forEach(set=>{const w=parseFloat(set.weight);if(!isNaN(w)&&w>mx)mx=w;});
+        if(mx>0)pts.push({date:s.date,w:mx});
+      }
+    });
+  });
+  pts.sort((a,b)=>a.date>b.date?1:-1);
+  return pts.slice(-limit);
+}
+
+const CD={
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{
+    backgroundColor:'#0d1520',borderColor:'#1a2540',borderWidth:1,
+    titleColor:'#e8ecf4',bodyColor:'#7d8eaa',rtl:true,
+    callbacks:{label:c=>c.parsed.y+' كيلو'}}},
+  scales:{
+    x:{ticks:{color:'#3a4a65',font:{size:8}},grid:{color:'rgba(255,255,255,.03)'},border:{display:false}},
+    y:{ticks:{color:'#3a4a65',font:{size:8}},grid:{color:'rgba(255,255,255,.03)'},border:{display:false}},
+  }
+};
+
+function lineChart(id,data,color,old){
+  if(old)old.destroy();
+  return new Chart(document.getElementById(id),{
+    type:'line',
+    data:{
+      labels:data.map(p=>p.date.slice(5)),
+      datasets:[{data:data.map(p=>p.w),borderColor:color,
+        backgroundColor:color.replace('rgb','rgba').replace(')',',0.08)'),
+        borderWidth:2,pointRadius:3,pointBackgroundColor:color,tension:.4,fill:true}]
+    },
+    options:CD,
+  });
+}
+
+function renderDash(){
+  const keys=Object.keys(GOALS);
+  let total=0,cnt=0;
+  keys.forEach(k=>{
+    const best=getBest(LIFT_KW[k]);
+    const goal=GOALS[k];
+    document.getElementById('k-'+k).textContent=best!==null?best+'kg':'—';
+    const pct=best!==null?Math.min(100,Math.round(best/goal*100)):0;
+    document.getElementById('p-'+k).style.width=pct+'%';
+    total+=pct;cnt++;
+  });
+  const pct=cnt?Math.round(total/cnt):0;
+  document.getElementById('d-pct').textContent=pct+'%';
+  document.getElementById('k-sess').textContent=ST.sessions.length;
+
+  const bH=getHistory('Bench Press');
+  chBench=lineChart('ch-bench',bH,'#00e676',chBench);
+  const sH=getHistory('Hack Squat');
+  chSquat=lineChart('ch-squat',sH,'#448aff',chSquat);
+
+  const bests=keys.map(k=>getBest(LIFT_KW[k])||0);
+  const gvals=keys.map(k=>GOALS[k]);
+  if(chGoals)chGoals.destroy();
+  chGoals=new Chart(document.getElementById('ch-goals'),{
+    type:'bar',
+    data:{
+      labels:['بنش','سكوات','هيب ثراست','بول أب','OHP'],
+      datasets:[
+        {label:'الحالي',data:bests,backgroundColor:'rgba(0,230,118,.75)',borderRadius:5},
+        {label:'الهدف',data:gvals,backgroundColor:'rgba(255,255,255,.06)',borderRadius:5},
+      ]
+    },
+    options:{...CD,plugins:{...CD.plugins,legend:{display:true,labels:{color:'#7d8eaa',font:{size:9},boxWidth:10}}}},
+  });
+
+  const gl=document.getElementById('goals-list');
+  gl.innerHTML=keys.map(k=>{
+    const best=getBest(LIFT_KW[k]);const goal=GOALS[k];
+    const pct=best!==null?Math.min(100,Math.round(best/goal*100)):0;
+    const clr=k==='bench'?'#00e676':k==='squat'?'#448aff':k==='hip'?'#ffd740':k==='pull'?'#ce93d8':'#ff8a65';
+    return`<div class="goal-row">
+      <div class="goal-top">
+        <span class="goal-name">${LIFT_KW[k]}</span>
+        <span class="goal-val" style="color:${clr}">${best!==null?best:0} / ${goal} كيلو ${pct>=100?'✅':''}</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${pct}%;background:${clr}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+//  HISTORY
+// ════════════════════════════════════════════════
+function renderHist(){
+  const el=document.getElementById('hist-list');
+  if(!ST.sessions.length){
+    el.innerHTML='<div class="empty">لا يوجد جلسات محفوظة بعد.<br>ابدأ تمرينتك من صفحة اليوم! 💪</div>';
+    return;
+  }
+  el.innerHTML=[...ST.sessions].reverse().map((s,i)=>{
+    const info=WORKOUT_INFO[s.workoutKey]||{name:s.workoutKey,ico:'🏋️'};
+    const topLifts=s.exercises.slice(0,3).map(ex=>{
+      const maxW=Math.max(0,...ex.sets.map(set=>parseFloat(set.weight)||0));
+      return`<div class="hi-lift"><span>${ex.name.split(' ').slice(0,2).join(' ')}</span><span>${maxW>0?maxW+' kg':'BW'}</span></div>`;
+    }).join('');
+    const peakPill=s.isPeak?'<span class="hi-pill peak">🔥 PEAK</span>':'';
+    const deloadPill=s.isDeload?'<span class="hi-pill deload">🔄 DELOAD</span>':'';
+    return`<div class="hist-item">
+      <div class="hi-top">
+        <div class="hi-name">${info.ico} ${info.name||s.workoutKey}</div>
+        <div class="hi-date">${s.date}</div>
+      </div>
+      <div class="hi-pills">
+        <span class="hi-pill">المرحلة ${s.phaseNum}</span>
+        <span class="hi-pill">أسبوع ${s.weekNum}</span>
+        <span class="hi-pill">${s.exercises.length} تمارين</span>
+        ${peakPill}${deloadPill}
+      </div>
+      <div class="hi-lifts">${topLifts}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+//  AI CHAT
+// ════════════════════════════════════════════════
+let chatHist=[];
+
+function buildCtx(){
+  const ph=getPhase(new Date());
+  const wk=getWorkoutForDate(new Date());
+  const info=WORKOUT_INFO[wk]||{name:'راحة'};
+  const last=ST.sessions.slice(-3).map(s=>`${s.date}: ${WORKOUT_INFO[s.workoutKey]?.name||s.workoutKey}`).join(', ');
+  return`أنت مدرب لياقة بدنية محترف ومتخصص في تدريب القوة وبناء العضلات. المستخدم يتبع برنامج PPL (Push/Pull/Legs) لمدة 12 شهراً.
+
+معلومات البرنامج الحالية:
+- ${ph.name}
+- الأسبوع ${getWeekNum(new Date())} من 4
+- تمرين اليوم: ${info.name||info.muscles}
+- آخر جلسات: ${last||'لا يوجد جلسات بعد'}
+- البرنامج مُصمَّم بدون أي تمارين تضغط على القطنية
+
+ردّ دايماً باللغة العربية العامية المصرية. كن ودوداً ومحفزاً ومختصراً وعملياً.`;
+}
+
+function quickAsk(q){
+  document.getElementById('ai-in').value=q;
+  sendAI();
+}
+
+async function sendAI(){
+  const inp=document.getElementById('ai-in');
+  const btn=document.getElementById('ai-btn');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  appendMsg('user',msg);
+  inp.value='';
+  btn.disabled=true;
+  const lid=appendMsg('ai','يفكر...⏳',true);
+  chatHist.push({role:'user',content:msg});
+  try{
+    const key=ST.settings.apiKey;
+    const proxy=ST.settings.proxyUrl;
+    if(!key){updateMsg(lid,'❌ أضف مفتاح Claude API في الإعدادات أولاً.');btn.disabled=false;return;}
+    const url=(proxy||'https://api.anthropic.com')+'/v1/messages';
+    const res=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,
+        'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,
+        system:buildCtx(),messages:chatHist}),
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'حصل خطأ. جرب تاني.';
+    chatHist.push({role:'assistant',content:reply});
+    updateMsg(lid,reply);
+  }catch(e){updateMsg(lid,'❌ تعذّر الاتصال. تأكد من مفتاح API والإنترنت.');}
+  btn.disabled=false;
+}
+
+function appendMsg(role,text,loading=false){
+  const id='m'+Date.now()+Math.random();
+  const el=document.createElement('div');
+  el.id=id;el.className=`msg ${role}${loading?' loading':''}`;
+  el.textContent=text;
+  const c=document.getElementById('ai-msgs');
+  c.appendChild(el);c.scrollTop=c.scrollHeight;
+  return id;
+}
+function updateMsg(id,text){
+  const el=document.getElementById(id);
+  if(el){el.textContent=text;el.classList.remove('loading');}
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&document.activeElement===document.getElementById('ai-in')){
+    e.preventDefault();sendAI();
+  }
+});
+
+// ════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════
+function goPage(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('active');
+  btn.classList.add('on');
+  if(page==='dash')renderDash();
+  if(page==='hist')renderHist();
+}
+
+function toast(msg,dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function resetData(){
+  if(confirm('هل أنت متأكد؟ سيتم حذف كل الجلسات!'))
+    {ST.sessions=[];save();toast('تم الحذف ✓');renderHist();}
+}
+
+// ════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════
+load();
+renderToday();
+</script>
+</body>
+</html>
